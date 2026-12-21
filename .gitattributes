@@ -1,0 +1,14 @@
+# 统一按 LF 存储，避免 Windows 检出时把文本改成 CRLF 导致 diffs 噪音
+* text=auto eol=lf
+
+# 二进制
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.zip binary
+
+# 注意：*.ps1 必须保留 UTF-8 BOM（Windows PowerShell 5.1 依赖 BOM 判断编码，
+# 否则中文内容会被按 ANSI 解析并报语法错误）。因此不要给它设置 working-tree-encoding，
+# 让 git 只做行尾规范化、原样保留开头的 BOM 字节。
+*.ps1 text eol=lf

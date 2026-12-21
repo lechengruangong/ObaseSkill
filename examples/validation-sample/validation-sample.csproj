@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Obase.Core 目标是 netstandard2.0，任何现代 TFM 都可引用；此处用 net9.0 -->
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ObaseSkill.ValidationSample</RootNamespace>
+    <AssemblyName>ObaseSkill.ValidationSample</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 只依赖 Obase.Core 即可建造并校验对象数据模型，不需要数据库驱动 -->
+    <PackageReference Include="Obase.Core" Version="6.5.4" />
+  </ItemGroup>
+
+</Project>

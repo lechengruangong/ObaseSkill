@@ -1,0 +1,65 @@
+name: Validate and Release
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate skill and release metadata
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          # 校验样例 targeting net9.0
+          dotnet-version: 9.0.x
+
+      - name: Validate skill structure, version and changelog
+        run: python3 .github/scripts/validate_skill.py
+
+      - name: Run validation sample
+        run: dotnet run --project examples/validation-sample/validation-sample.csproj
+
+  release:
+    name: Tag and GitHub Release
+    needs: validate
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Create tag and GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="$(tr -d '[:space:]' < version.txt)"
+          CHANGELOG="ChangeLogs/${VERSION}.md"
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "Release $VERSION 已存在，跳过创建"
+            exit 0
+          fi
+          if git ls-remote --tags origin "refs/tags/$VERSION" | grep -q .; then
+            gh release create "$VERSION" \
+              --title "正式版${VERSION}" \
+              --notes-file "$CHANGELOG"
+          else
+            gh release create "$VERSION" \
+              --title "正式版${VERSION}" \
+              --notes-file "$CHANGELOG" \
+              --target "$GITHUB_SHA"
+          fi
