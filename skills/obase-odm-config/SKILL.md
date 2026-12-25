@@ -9,6 +9,8 @@ description: 编写、审阅或修复 Obase（.NET）对象数据模型（ODM）
 
 > **6.6.0 起才有的能力单独标注**：交付报告里的 **③-quater 冗余配置清单**、以及 `Ignore` 审计/孤儿关联型检查所依赖的配置项快照 API（`OdmValidator.ValidationResult.Model`/`Configuration`、`ModelBuilder.CreateConfigurationSnapshot()` 等）是 **Obase 6.6.0 新增**的。正文里凡用到它们的地方都标了「6.6.0 起」；**目标工程引用的是 6.6.0 之前的版本时**，按 `references/api-reference.md` **§7.5** 的「代码层核对 → 反射读私有成员 → 自行 Build 遍历模型」三级做法审阅，并在报告里注明「按代码层核对（6.5.x 无快照 API）」。同一版本起 `ValidationResult.ToString()` 还会输出含 `issues` 的 JSON 摘要，交付报告可直接附上（字段见 `references/api-reference.md` §7.4）。
 
+> **6.6.1 的 HasValueGetter 委托重载变化**：6.6.1 起移除了 `IEnumerable<TProperty>` 委托重载，单值与多重性元素统一用 `HasValueGetter<TProperty>(Func<TStructural, TProperty>)`；多重性元素返回集合类型即可，如 `HasValueGetter(p => p.Refs)`。目标工程是 6.5–6.6.0 时没有这一行为，需按 `references/api-reference.md` 的版本差异使用 `IValueGetter`（如 `new DelegateValueGetter<...>(...)`）或反射成员重载。
+
 > **本文件是入口与索引**：完整规则、配方、示例、自检清单和报告模板都放在 `references/` 下，按需读取（不要预读全部）。停走判据、关键硬约束速览与工作流骨架保留在本文件。
 
 ## 这个 Skill 解决什么
