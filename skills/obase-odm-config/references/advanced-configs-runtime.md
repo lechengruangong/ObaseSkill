@@ -893,8 +893,9 @@ public class QueryTestModule : IMappingModule
         {
             // 用 SqlParameterizedView 进行处理
             var view = SqlParameterizedView.GetSqlParameterizedView((QuerySql)args.Context.Command, _dataSource);
-            // 自行处理 SimpleViewString；另可用 SqlString 取得带参数的 Sql 语句
+            // SimpleViewString 已按数据源格式化为可直接执行的 SQL 字面量（SQL Server 字符串带 N 前缀、MySQL 额外转义反斜杠与控制字符等）
             Console.WriteLine(view.SimpleViewString);
+            // 另可用 SqlString 取得带参数的 Sql 语句、Parameters 取得参数字典
         };
     }
 }
