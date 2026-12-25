@@ -169,7 +169,7 @@ Get-ChildItem "$env:USERPROFILE\.dsh\skills\obase-odm-config"
 
 ## 版本与变更记录
 
-- 当前版本号见仓库根目录的 `version.txt`（当前为 `1.0.0`）；各版本的变更记录在 `ChangeLogs/<版本>.md`，同时作为对应 GitHub Release 的正文。
+- 当前版本号见仓库根目录的 `version.txt`（当前为 `1.0.1`，`101DEV` 开发中，待 Obase 6.6.1 发布后合并 `main` 正式发布）；各版本的变更记录在 `ChangeLogs/<版本>.md`，同时作为对应 GitHub Release 的正文。
 - 发布新版本：更新 `version.txt` 并新增/完善 `ChangeLogs/<版本>.md`，推送到 `main`。GitHub Actions（`.github/workflows/release.yml`）会先校验技能结构、版本与变更记录并运行校验样例，通过后自动创建与版本号同名的 Tag 和标题为「正式版+版本号」的 Release（已存在则跳过）。
 - 本地可先运行 `python .github/scripts/validate_skill.py` 与 `dotnet run --project examples/validation-sample/validation-sample.csproj` 自查。
 
