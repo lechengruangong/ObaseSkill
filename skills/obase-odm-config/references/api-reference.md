@@ -307,10 +307,15 @@ public TExtensionConfiguration HasExtension<TExtensionConfiguration>() where TEx
 | 重载 | 取值来源 | 何时用 | 约束 |
 |---|---|---|---|
 | `HasValueGetter(IValueGetter valueGetter)` | 接口实现 | 自定义取值逻辑 | 无 |
-| `HasValueGetter<TProperty>(Func<TStructural, TProperty> getValue)` | 委托 | 无反射可用时 | 元素具多重性时抛 `ArgumentException` |
+| `HasValueGetter<TProperty>(Func<TStructural, TProperty> getValue)` | 委托 | 无反射可用时 | 6.6.1 起单值/多重性共用；多重性元素时委托必须返回集合类型（`List<T>`、`T[]`、`IReadOnlyList<T>`、`IEnumerable<T>` 等，字符串除外），否则抛 `ArgumentException`；6.5–6.6.0 时元素具多重性即抛异常 |
 | `HasValueGetter(MethodInfo method)` | 方法 | 手动指定方法 | 按 `IsMultiple` 自动包装/解包 |
 | `HasValueGetter(PropertyInfo property)` | 属性访问器 | 手动指定属性 | 值类型用表达式编译，引用类型走 `GetMethod` |
 | `HasValueGetter(FieldInfo field)` | 字段 | 手动指定字段 | 字段可枚举性必须与元素多重性一致，否则抛 `ArgumentException` |
+
+
+> **版本差异：`HasValueGetter` 的委托重载**
+> - **Obase 6.6.1 起**：移除了 `HasValueGetter<TProperty>(Func<TStructural, IEnumerable<TProperty>> getValue)` 重载，只保留 `HasValueGetter<TProperty>(Func<TStructural, TProperty> getValue)`。单值元素与多重性元素共用这一重载；多重性元素可写 `HasValueGetter(p => p.Refs)`（`Refs` 为 `List<T>`、`T[]`、`IReadOnlyList<T>`、`IEnumerable<T>` 等集合类型，不能是 `string`），返回值不是集合类型时抛 `ArgumentException`（消息含“取值器必须返回集合类型”）。
+> - **Obase 6.5–6.6.0**：单值委托重载不能用于多重性元素（会抛 `ArgumentException`），集合类型属性 `List<T>`/`T[]` 等用 lambda 调用时还可能因重载选择落到单值重载。此区间请改用 `HasValueGetter(IValueGetter)`（如 `new DelegateValueGetter<...>(...)`）或反射成员重载，不要依赖 `HasValueGetter(p => p.Refs)` 这种写法。
 
 设值器 5 个重载：
 
@@ -646,7 +651,7 @@ public class MyOdmValidator : OdmValidator
 11. `ToTable` 与伴随端推断出的表名冲突时，隐式关联 `Build()` 抛 `ArgumentException`（表名不一致）。
 12. `AsCompanion(true)` 是互斥的：设置某端为伴随端会把此前设置的伴随端改回 `false`，先前那条配置静默失效。
 13. 结构化类型的 `HasConstructor` 每次调用**覆盖**前一次配置；`HasNoticeAttributes()` 无参版会覆盖有参版设置的属性列表。
-14. `HasValueGetter<TProperty>(Func<TStructural, TProperty>)` 在元素具多重性时抛异常；`HasValueGetter<TProperty>(Func<TStructural, IEnumerable<TProperty>>)` 在元素不具多重性时抛异常——单值与集合的委托重载不能混用。
+14. **6.6.1 起**只有一个 `HasValueGetter` 委托重载 `HasValueGetter<TProperty>(Func<TStructural, TProperty>)`：单值与多重性元素共用，多重性元素返回非集合类型（字符串也算非集合）时抛 `ArgumentException`；**6.5–6.6.0** 则有两个委托重载且不能混用：单值重载在元素具多重性时抛异常、集合重载在元素不具多重性时抛异常，因此旧版本的多重关联引用不要直接写 `HasValueGetter(p => p.Refs)`，改用 `IValueGetter`（如 `DelegateValueGetter`）或反射成员。
 15. 字段型取值器的可枚举性必须与元素多重性一致，否则抛 “与目标的多重性不一致”。
 16. 属性名与关联端名传入后首字符会被强制大写，`Attribute("id", ...)` 与 `Attribute("Id", ...)` 落到同一个配置项；但 `AssociationEnd<TEnd>(string name)` 先用原始大小写做 `GetProperty` 查找，传小写名会直接抛异常。
 17. 序列化属性必须**先**设取值器/设值器，**再** `UseSerializer`；顺序反了在取值/设值时抛 `ArgumentNullException`。
